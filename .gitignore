@@ -46,6 +46,7 @@ ehthumbs.db
 Thumbs.db
 
 # Data files
+data/processed/*.csv
 data/raw/*.csv
 data/raw/*.json
 data/raw/*.xlsx

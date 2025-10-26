@@ -323,10 +323,17 @@ def main():
     # Example search (if database has data)
     if stats["total_recipes"] > 0:
         print(f"\n🔍 Example Search:")
-        results = db.search_recipes("Italian pasta with chicken", n_results=3)
+        # results = db.search_recipes("Italian pasta with chicken", n_results=3)
+        # results = db.search_recipes("spicy Asian noodles with vegetables", n_results=3)
+        # results = db.search_recipes("Comida Boliviana", n_results=3)
+        # results = db.search_recipes("Busco una cena italiana que sea baja en carbohidratos", n_results=3)
+        # results = db.search_recipes("I'm looking for an Italian dinner that is low in carbohydrates", n_results=3)
+        results = db.search_recipes("something with bacon, eggs as a main course", n_results=3)
+
         
         for i, recipe in enumerate(results["recipes"], 1):
             print(f"\n{i}. Recipe ID: {recipe['id']}")
+            print(f"   Title: {recipe['metadata'].get('title', 'Unknown Recipe')}")
             print(f"   Similarity: {recipe['similarity_score']:.3f}")
             print(f"   Preview: {recipe['searchable_text'][:200]}...")
     else:

@@ -1,0 +1,48 @@
+{
+  "session_id": "11770aa5-0017-4e3b-9694-a5fa76a0d472",
+  "user_id": null,
+  "created_at": "2025-10-26T15:05:11.729027",
+  "updated_at": "2025-10-26T15:05:28.630658",
+  "messages": [
+    {
+      "id": "e7ab1207-09b0-4aaa-9330-0cfafb7d206b",
+      "role": "user",
+      "content": "I want to cook something special",
+      "timestamp": "2025-10-26T15:05:11.729437",
+      "metadata": {}
+    },
+    {
+      "id": "15b4f70b-875f-4a0a-84ea-d67ede98277a",
+      "role": "assistant",
+      "content": "Hi! I'm TastyAI, your personal recipe assistant. I can help you find delicious recipes based on your preferences. What are you in the mood for today?",
+      "timestamp": "2025-10-26T15:05:28.630650",
+      "metadata": {}
+    }
+  ],
+  "user_profile": {
+    "allergies": [],
+    "diet_type": null,
+    "intolerances": [],
+    "dislikes": [],
+    "preferred_cuisines": [],
+    "cooking_time_preference": null,
+    "skill_level": "beginner",
+    "serving_size": null,
+    "available_equipment": [],
+    "missing_equipment": [],
+    "calorie_preference": null,
+    "protein_preference": null,
+    "mentioned_recipes": [],
+    "language": "auto-detect",
+    "session_preferences": {}
+  },
+  "current_query": "I want to cook something special",
+  "current_topic": null,
+  "search_results": [],
+  "generated_response": "Hi! I'm TastyAI, your personal recipe assistant. I can help you find delicious recipes based on your preferences. What are you in the mood for today?",
+  "conversation_stage": "greeting",
+  "follow_up_context": {},
+  "total_messages": 2,
+  "constraint_updates": 0,
+  "recipes_shown": 0
+}

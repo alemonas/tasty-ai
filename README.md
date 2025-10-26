@@ -53,6 +53,12 @@ The system uses a large recipe dataset (2.29GB) with intelligent sampling:
 
 ## 🚀 Quick Start
 
+### Prerequisites
+
+- **Python**: 3.9, 3.10, 3.11, or 3.12
+- **Memory**: At least 8GB RAM (for processing large dataset)
+- **Storage**: ~5GB free space for database and embeddings
+
 ### 1. Clone and Setup
 
 ```bash

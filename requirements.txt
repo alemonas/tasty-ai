@@ -1,3 +1,6 @@
+# Python version requirement
+# Requires Python 3.9, 3.10, 3.11, or 3.12
+
 # Core dependencies
 pandas>=2.0.0
 numpy>=1.24.0
