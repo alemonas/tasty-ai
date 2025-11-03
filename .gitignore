@@ -88,6 +88,13 @@ secrets/
 *.key
 *.pem
 
+# Visualizations
+visualizations/
+*.png
+*.html
+*.svg
+*.pdf
+
 # Large files
 *.zip
 *.tar.gz
