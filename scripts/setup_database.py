@@ -153,8 +153,8 @@ def main():
     
     # Configuration
     RAW_CSV_PATH = "data/raw/recipes.csv"  # Update this path!
-    SAMPLE_SIZE = 50000
-    FORCE_REBUILD = False  # Set to True to rebuild everything
+    SAMPLE_SIZE = 10000  # Start with smaller sample for testing
+    FORCE_REBUILD = True  # Rebuild the database
     
     print("🍳 TastyAI Database Setup")
     print("=" * 40)

@@ -311,7 +311,7 @@ def main():
     # Configuration
     RAW_DATA_PATH = "data/raw/recipes.csv"  # Update this to your CSV file path
     PROCESSED_DATA_PATH = "data/processed/recipes_sample.csv"
-    SAMPLE_SIZE = 50000  # Adjust based on your needs
+    SAMPLE_SIZE = 1000000  # 1 million recipes for comprehensive dataset
     
     # Initialize processor
     processor = RecipeDatasetProcessor(

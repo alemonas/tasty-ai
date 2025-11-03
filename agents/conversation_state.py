@@ -46,7 +46,10 @@ class UserProfile(TypedDict):
     
     # Context and session data
     mentioned_recipes: List[Dict[str, Any]]  # Recipes discussed in conversation
-    language: str                            # Detected/preferred language
+    language: str                            # Detected/preferred language ("en", "es", "fr", etc.)
+    language_confidence: float               # Confidence score of language detection (0.0-1.0)
+    auto_detected_language: bool             # Whether language was auto-detected or manually set
+    cultural_preferences: List[str]          # Cultural cooking preferences ["Spanish", "Mexican", "Italian"]
     session_preferences: Dict[str, Any]      # Temporary preferences for this session
 
 class ConversationState(TypedDict):
@@ -104,6 +107,9 @@ def create_empty_user_profile() -> UserProfile:
         protein_preference=None,
         mentioned_recipes=[],
         language="auto-detect",
+        language_confidence=0.0,
+        auto_detected_language=True,
+        cultural_preferences=[],
         session_preferences={}
     )
 

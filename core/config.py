@@ -26,9 +26,15 @@ class Settings(BaseSettings):
     
     # LLM Settings
     DEFAULT_LLM_PROVIDER: str = "openai"  # openai, anthropic, google
-    DEFAULT_MODEL: str = "gpt-3.5-turbo"
+    DEFAULT_MODEL: str = "gpt-4o-mini"  # Changed to gpt-4 for better function calling
     MAX_TOKENS: int = 1000
     TEMPERATURE: float = 0.7
+    
+    # MCP Server Settings
+    MCP_SERVER_ENABLED: bool = True
+    MCP_TOOL_TIMEOUT: int = 30  # seconds
+    MCP_MAX_TOOL_CALLS: int = 5  # per conversation turn
+    MCP_ENABLE_STREAMING: bool = False
     
     # Image Generation
     IMAGE_MODEL: str = "dall-e-3"

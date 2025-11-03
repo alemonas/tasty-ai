@@ -53,6 +53,10 @@ data/raw/*.xlsx
 *.pkl
 *.pickle
 
+# Conversation sessions and user data
+data/conversations/session_*.json
+data/test_conversations/
+
 # Database
 chroma_db/
 *.db

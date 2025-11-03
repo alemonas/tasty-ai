@@ -1,46 +1,28 @@
 {
-  "session_id": "2987d593-99fb-4480-9002-b66aa5cb3d1f",
+  "session_id": "default",
   "user_id": null,
-  "created_at": "2025-10-26T15:52:28.241034",
-  "updated_at": "2025-10-26T16:13:27.629468",
+  "created_at": "2025-11-03T18:25:29.651724",
+  "updated_at": "2025-11-03T18:27:16.612675",
   "messages": [
     {
-      "id": "99d226ef-8944-4398-aa38-75bdd6ab0556",
+      "id": "63f7b04c-1757-436b-8a77-31037cbc0984",
       "role": "assistant",
-      "content": "¡Hola! I'm TastyAI, your personal recipe assistant. I can help you find delicious recipes based on your preferences, dietary restrictions, and what you're craving today.\n\nWhat are you in the mood for today? 🍳",
-      "timestamp": "2025-10-26T15:52:32.756528",
+      "content": "Hello there! 😊 Welcome to our cooking chat! I'm thrilled to have you here. Whether you're looking for delicious recipes, cooking tips, or just some culinary inspiration, I'm here to help. Let's whip up something amazing together! What do you have in mind today? 🍳👩‍🍳",
+      "timestamp": "2025-11-03T18:25:36.207254",
       "metadata": {}
     },
     {
-      "id": "697a2181-6784-4a41-8e13-55a8c68e321e",
+      "id": "734883c1-1388-45cd-92b3-3e5353df2fe2",
       "role": "user",
-      "content": "Hello",
-      "timestamp": "2025-10-26T16:00:00.976958",
+      "content": "Hey, can you give an Italian recipe with pasta",
+      "timestamp": "2025-11-03T18:26:58.248280",
       "metadata": {}
     },
     {
-      "id": "e8b0a3c8-d686-46f1-a09b-6c8cb4eb5acd",
+      "id": "4ea424e9-22c6-435d-83d8-b66c20855db5",
       "role": "assistant",
-      "content": "Hello! Great to chat with you. What kind of culinary adventure are we planning today? Do you have any dietary restrictions or allergies I should know about?",
-      "timestamp": "2025-10-26T16:00:00.981187",
-      "metadata": {}
-    },
-    {
-      "id": "cdfebf64-12e8-4bad-ae17-0dcea4ad93b8",
-      "role": "user",
-      "content": "I wanted to cook something French",
-      "timestamp": "2025-10-26T16:13:26.946851",
-      "metadata": {
-        "constraints_extracted": [
-          "Added preferred_cuisines: ['french']"
-        ]
-      }
-    },
-    {
-      "id": "94f11c02-dce9-4d7c-851a-de9fa2184d54",
-      "role": "assistant",
-      "content": "Got it! I've noted that you enjoy french cuisine. Here are some great recipes I found for you:\n\n1. **French Onion Soup** (Match: 26.1%)\n2. **Mashed Potato Casserole** (Match: 25.7%)\n3. **French Onion Soup** (Match: 24.2%)\n\nWould you like more details about any of these recipes, or shall I search for something different?",
-      "timestamp": "2025-10-26T16:13:27.629465",
+      "content": "Here’s a delicious Italian pasta recipe you can try: **Easy Chicken Cacciatore**! It’s simple to make and packed with flavor. 🍝✨\n\n### Easy Chicken Cacciatore\n\n#### Ingredients:\n- 2 tsp seasoned salt\n- 1 (2 1/2 to 3 lb) chicken, cut into serving pieces\n- 1/4 cup olive oil\n- 1 (16 oz) can tomatoes\n- 1 (1.5 oz) package Italian spaghetti sauce mix\n- 1 tsp basil leaves\n- 1/2 cup water\n- 8 oz cooked spaghetti\n\n#### Directions:\n1. **Brown the Chicken**: Sprinkle seasoned salt over the chicken pieces and brown them in olive oil in a large skillet.\n2. **Combine Ingredients**: In a bowl, combine the tomatoes (breaking them up), spaghetti sauce mix, basil leaves, and water.\n3. **Cook**: Pour the mixture over the browned chicken. Cover and simmer for about 40 minutes until the chicken is cooked through.\n4. **Serve**: Serve the chicken mixture over hot cooked spaghetti.\n\nThis dish is hearty and comforting, perfect for a family dinner! If you have any questions or need tips while cooking, feel free to ask. Enjoy your cooking adventure! 🍽️😊",
+      "timestamp": "2025-11-03T18:27:16.612665",
       "metadata": {}
     }
   ],
@@ -49,9 +31,7 @@
     "diet_type": null,
     "intolerances": [],
     "dislikes": [],
-    "preferred_cuisines": [
-      "french"
-    ],
+    "preferred_cuisines": [],
     "cooking_time_preference": null,
     "skill_level": "beginner",
     "serving_size": null,
@@ -59,76 +39,20 @@
     "missing_equipment": [],
     "calorie_preference": null,
     "protein_preference": null,
-    "mentioned_recipes": [
-      {
-        "title": "French Onion Soup",
-        "similarity_score": 0.26120853424072266,
-        "timestamp": "2025-10-26T16:13:27.628868"
-      },
-      {
-        "title": "Mashed Potato Casserole",
-        "similarity_score": 0.25651097297668457,
-        "timestamp": "2025-10-26T16:13:27.628872"
-      },
-      {
-        "title": "French Onion Soup",
-        "similarity_score": 0.24242854118347168,
-        "timestamp": "2025-10-26T16:13:27.628874"
-      }
-    ],
+    "mentioned_recipes": [],
     "language": "auto-detect",
+    "language_confidence": 0.0,
+    "auto_detected_language": true,
+    "cultural_preferences": [],
     "session_preferences": {}
   },
-  "current_query": "I wanted to cook something French",
+  "current_query": "Hey, can you give an Italian recipe with pasta",
   "current_topic": null,
-  "search_results": [
-    {
-      "id": "recipe_3778",
-      "similarity_score": 0.26120853424072266,
-      "searchable_text": "Recipe: 8738 | Ingredients: [\"3 to 4 medium onions\", \"3 Tbsp. butter\", \"1 Tbsp. flour\", \"3 c. vegetable/chicken stock\", \"dash of cloves, marjoram and ginger\", \"bay leaf\", \"4 slices French bread\", \"grated cheese\"] | Instructions: [\"Finely chop onions.\", \"Melt butter in a thick saucepan.\", \"Add onions and brown slowly and well.\", \"Dust in flour and pour in stock.\", \"Simmer for 1/2 hour; add seasonings and bay leaf.\", \"Put French bread at the bottom of a casserole.\", \"Pour on the boiling soup.\", \"Dust thickly with the grated cheese, then set in 350\\u00b0 oven for 10 to 15 minutes to brown.\", \"Serve very hot.\"]",
-      "metadata": {
-        "link": "www.cookbooks.com/Recipe-Details.aspx?id=322051",
-        "source": "Gathered",
-        "directions": "[\"Finely chop onions.\", \"Melt butter in a thick saucepan.\", \"Add onions and brown slowly and well.\", \"Dust in flour and pour in stock.\", \"Simmer for 1/2 hour; add seasonings and bay leaf.\", \"Put French bread at the bottom of a casserole.\", \"Pour on the boiling soup.\", \"Dust thickly with the grated cheese, then set in 350\\u00b0 oven for 10 to 15 minutes to brown.\", \"Serve very hot.\"]",
-        "Unnamed: 0": "8738",
-        "title": "French Onion Soup",
-        "NER": "[\"onions\", \"butter\", \"flour\", \"vegetable/chicken stock\", \"ginger\", \"bay leaf\", \"bread\", \"grated cheese\"]",
-        "ingredients": "[\"3 to 4 medium onions\", \"3 Tbsp. butter\", \"1 Tbsp. flour\", \"3 c. vegetable/chicken stock\", \"dash of cloves, marjoram and ginger\", \"bay leaf\", \"4 slices French bread\", \"grated cheese\"]"
-      }
-    },
-    {
-      "id": "recipe_44009",
-      "similarity_score": 0.25651097297668457,
-      "searchable_text": "Recipe: 44486 | Ingredients: [\"8 to 10 potatoes\", \"salt and pepper to taste\", \"1 (8 oz.) pkg. cream cheese, softened\", \"2 eggs, beaten lightly\", \"2 Tbsp. flour\", \"2 Tbsp. parsley\", \"1 small onion, grated\", \"1 (3 1/2 oz.) can French fried onions\"] | Instructions: [\"Boil the potatoes. Drain and mash with mixer. Season to taste. Add cream cheese and beat thoroughly.\", \"Blend in eggs, parsley and onion; beat until fluffy.\", \"Place in buttered casserole. Bake, uncovered, at 325\\u00b0 for 25 minutes.\", \"Place French fried onions on top and bake 5 minutes more.\", \"May be prepared in advance and refrigerated.\", \"Serves 8 to 10.\"]",
-      "metadata": {
-        "Unnamed: 0": "44486",
-        "NER": "[\"potatoes\", \"salt\", \"cream cheese\", \"eggs\", \"flour\", \"parsley\", \"onion\", \"onions\"]",
-        "ingredients": "[\"8 to 10 potatoes\", \"salt and pepper to taste\", \"1 (8 oz.) pkg. cream cheese, softened\", \"2 eggs, beaten lightly\", \"2 Tbsp. flour\", \"2 Tbsp. parsley\", \"1 small onion, grated\", \"1 (3 1/2 oz.) can French fried onions\"]",
-        "source": "Gathered",
-        "title": "Mashed Potato Casserole",
-        "directions": "[\"Boil the potatoes. Drain and mash with mixer. Season to taste. Add cream cheese and beat thoroughly.\", \"Blend in eggs, parsley and onion; beat until fluffy.\", \"Place in buttered casserole. Bake, uncovered, at 325\\u00b0 for 25 minutes.\", \"Place French fried onions on top and bake 5 minutes more.\", \"May be prepared in advance and refrigerated.\", \"Serves 8 to 10.\"]",
-        "link": "www.cookbooks.com/Recipe-Details.aspx?id=938298"
-      }
-    },
-    {
-      "id": "recipe_3307",
-      "similarity_score": 0.24242854118347168,
-      "searchable_text": "Recipe: 6563 | Ingredients: [\"5 cans beef consomme\", \"5 cans water\", \"2 bay leaves\", \"1 Tbsp. Worcestershire sauce\", \"1/2 c. red wine (non-alcohol may be used)\", \"3 lb. onions, sliced\", \"10 slices toasted French bread\", \"10 slices Swiss cheese, halved\"] | Instructions: [\"Fry\", \"onions\", \"in\", \"butter.\", \"Simmer\", \"for\", \"10 minutes.\", \"Add other ingredients.\", \"Simmer for 10 to 20 minutes.\", \"Place French bread in bottom\", \"of\", \"ovenproof bowl or soup crock (individual serving size).\", \"Pour liquid over bread.\", \"Layer Swiss cheese on top.\", \"Put in\", \"oven\", \"at\", \"400\\u00b0 under broiler for 5 minutes until cheese melts and is golden brown.\"]",
-      "metadata": {
-        "title": "French Onion Soup",
-        "NER": "[\"beef consomme\", \"water\", \"bay leaves\", \"Worcestershire sauce\", \"red wine\", \"onions\", \"bread\", \"Swiss cheese\"]",
-        "source": "Gathered",
-        "link": "www.cookbooks.com/Recipe-Details.aspx?id=663835",
-        "Unnamed: 0": "6563",
-        "ingredients": "[\"5 cans beef consomme\", \"5 cans water\", \"2 bay leaves\", \"1 Tbsp. Worcestershire sauce\", \"1/2 c. red wine (non-alcohol may be used)\", \"3 lb. onions, sliced\", \"10 slices toasted French bread\", \"10 slices Swiss cheese, halved\"]",
-        "directions": "[\"Fry\", \"onions\", \"in\", \"butter.\", \"Simmer\", \"for\", \"10 minutes.\", \"Add other ingredients.\", \"Simmer for 10 to 20 minutes.\", \"Place French bread in bottom\", \"of\", \"ovenproof bowl or soup crock (individual serving size).\", \"Pour liquid over bread.\", \"Layer Swiss cheese on top.\", \"Put in\", \"oven\", \"at\", \"400\\u00b0 under broiler for 5 minutes until cheese melts and is golden brown.\"]"
-      }
-    }
-  ],
-  "generated_response": "Got it! I've noted that you enjoy french cuisine. Here are some great recipes I found for you:\n\n1. **French Onion Soup** (Match: 26.1%)\n2. **Mashed Potato Casserole** (Match: 25.7%)\n3. **French Onion Soup** (Match: 24.2%)\n\nWould you like more details about any of these recipes, or shall I search for something different?",
+  "search_results": [],
+  "generated_response": "Here’s a delicious Italian pasta recipe you can try: **Easy Chicken Cacciatore**! It’s simple to make and packed with flavor. 🍝✨\n\n### Easy Chicken Cacciatore\n\n#### Ingredients:\n- 2 tsp seasoned salt\n- 1 (2 1/2 to 3 lb) chicken, cut into serving pieces\n- 1/4 cup olive oil\n- 1 (16 oz) can tomatoes\n- 1 (1.5 oz) package Italian spaghetti sauce mix\n- 1 tsp basil leaves\n- 1/2 cup water\n- 8 oz cooked spaghetti\n\n#### Directions:\n1. **Brown the Chicken**: Sprinkle seasoned salt over the chicken pieces and brown them in olive oil in a large skillet.\n2. **Combine Ingredients**: In a bowl, combine the tomatoes (breaking them up), spaghetti sauce mix, basil leaves, and water.\n3. **Cook**: Pour the mixture over the browned chicken. Cover and simmer for about 40 minutes until the chicken is cooked through.\n4. **Serve**: Serve the chicken mixture over hot cooked spaghetti.\n\nThis dish is hearty and comforting, perfect for a family dinner! If you have any questions or need tips while cooking, feel free to ask. Enjoy your cooking adventure! 🍽️😊",
   "conversation_stage": "greeting",
   "follow_up_context": {},
-  "total_messages": 5,
-  "constraint_updates": 1,
-  "recipes_shown": 3
+  "total_messages": 3,
+  "constraint_updates": 0,
+  "recipes_shown": 0
 }

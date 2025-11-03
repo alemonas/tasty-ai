@@ -1,0 +1,453 @@
+"""
+MCP Tools for TastyAI
+Convert existing components into LangChain tools for the MCP server pattern
+"""
+import json
+from typing import Dict, List, Any, Optional
+from langchain_core.tools import tool
+from pydantic import BaseModel, Field
+
+# Import our existing components
+from .constraint_detector import ConstraintDetector
+from .state_manager import ConversationStateManager
+from database.vector_db import TastyAIVectorDB
+import logging
+
+logger = logging.getLogger(__name__)
+
+# Tool input schemas
+class RecipeSearchInput(BaseModel):
+    """Input schema for recipe search tool"""
+    query: str = Field(description="Search query for recipes (e.g., 'chicken pasta', 'vegan dessert')")
+    constraints: Optional[Dict[str, Any]] = Field(default=None, description="Dietary constraints and preferences")
+    max_results: int = Field(default=5, description="Maximum number of recipes to return")
+
+class ConstraintExtractionInput(BaseModel):
+    """Input schema for constraint extraction tool"""
+    user_message: str = Field(description="User message to analyze for dietary constraints and preferences")
+
+class UserProfileUpdateInput(BaseModel):
+    """Input schema for user profile updates"""
+    constraints: Dict[str, Any] = Field(description="Constraints dictionary to update user profile")
+    session_id: str = Field(description="Session ID for the conversation")
+
+class CookingAdviceInput(BaseModel):
+    """Input schema for cooking advice"""
+    question: str = Field(description="Cooking-related question or topic")
+    user_profile: Optional[Dict[str, Any]] = Field(default=None, description="User's profile for personalized advice")
+
+class LanguageDetectionInput(BaseModel):
+    """Input schema for language detection and management"""
+    user_message: str = Field(description="User message to analyze for language detection")
+    manual_language: Optional[str] = Field(default=None, description="Manually specified language code (e.g., 'es', 'fr')")
+    session_id: Optional[str] = Field(default=None, description="Session ID for updating language preference")
+
+# Global instances (initialized when needed)
+_constraint_detector = None
+_vector_db = None
+
+def get_constraint_detector() -> ConstraintDetector:
+    """Get or create constraint detector instance"""
+    global _constraint_detector
+    if _constraint_detector is None:
+        _constraint_detector = ConstraintDetector()
+    return _constraint_detector
+
+def get_vector_db() -> TastyAIVectorDB:
+    """Get or create vector database instance"""
+    global _vector_db
+    if _vector_db is None:
+        try:
+            _vector_db = TastyAIVectorDB()
+        except Exception as e:
+            logger.error(f"Failed to initialize vector database: {e}")
+            raise
+    return _vector_db
+
+@tool("search_recipes", args_schema=RecipeSearchInput)
+def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None, max_results: int = 5) -> str:
+    """
+    Search for recipes based on user query and dietary constraints.
+    
+    This tool searches the recipe database and returns matching recipes
+    with ingredients, instructions, and similarity scores.
+    """
+    try:
+        vector_db = get_vector_db()
+        
+        # Enhance query with constraints if provided
+        enhanced_query = query
+        if constraints:
+            # Add constraint information to search query
+            constraint_terms = []
+            if constraints.get('diet_type'):
+                constraint_terms.append(constraints['diet_type'])
+            if constraints.get('preferred_cuisines'):
+                constraint_terms.extend(constraints['preferred_cuisines'])
+            if constraints.get('allergies'):
+                # Add negative terms for allergies
+                allergen_exclusions = [f"without {allergen}" for allergen in constraints['allergies']]
+                constraint_terms.extend(allergen_exclusions)
+            
+            if constraint_terms:
+                enhanced_query = f"{query} {' '.join(constraint_terms)}"
+        
+        # Search recipes
+        results = vector_db.search_recipes(enhanced_query, n_results=max_results)
+        
+        if not results or 'recipes' not in results:
+            return json.dumps({
+                "status": "no_results",
+                "message": "No recipes found matching your criteria",
+                "recipes": []
+            })
+        
+        # Format results for LLM
+        formatted_recipes = []
+        for recipe in results['recipes'][:max_results]:
+            metadata = recipe.get('metadata', {})
+            formatted_recipe = {
+                "title": metadata.get('title', 'Unknown Recipe'),
+                "similarity_score": recipe.get('similarity_score', 0),
+                "ingredients": metadata.get('ingredients', []),
+                "directions": metadata.get('directions', []),
+                "cuisine": metadata.get('cuisine', 'Unknown'),
+                "source": metadata.get('source', 'Unknown')
+            }
+            formatted_recipes.append(formatted_recipe)
+        
+        return json.dumps({
+            "status": "success",
+            "query": enhanced_query,
+            "total_results": len(formatted_recipes),
+            "recipes": formatted_recipes
+        })
+        
+    except Exception as e:
+        logger.error(f"Recipe search failed: {e}")
+        return json.dumps({
+            "status": "error",
+            "message": f"Recipe search failed: {str(e)}",
+            "recipes": []
+        })
+
+@tool("extract_constraints", args_schema=ConstraintExtractionInput)
+def extract_constraints_tool(user_message: str) -> str:
+    """
+    Extract dietary constraints and food preferences from user messages.
+    
+    This tool analyzes user input to identify allergies, diet types,
+    cuisine preferences, cooking time constraints, and other food-related preferences.
+    """
+    try:
+        detector = get_constraint_detector()
+        constraints = detector.extract_constraints(user_message)
+        
+        if not constraints:
+            return json.dumps({
+                "status": "no_constraints",
+                "message": "No dietary constraints or preferences detected",
+                "constraints": {}
+            })
+        
+        return json.dumps({
+            "status": "success",
+            "message": f"Detected {len(constraints)} constraint categories",
+            "constraints": constraints
+        })
+        
+    except Exception as e:
+        logger.error(f"Constraint extraction failed: {e}")
+        return json.dumps({
+            "status": "error",
+            "message": f"Constraint extraction failed: {str(e)}",
+            "constraints": {}
+        })
+
+@tool("update_user_profile", args_schema=UserProfileUpdateInput)
+def update_user_profile_tool(constraints: Dict[str, Any], session_id: str) -> str:
+    """
+    Update user profile with new dietary constraints and preferences.
+    
+    This tool persists user preferences to improve future recommendations.
+    """
+    try:
+        # Create state manager for this session
+        state_manager = ConversationStateManager(
+            session_id=session_id,
+            persistence_path=f"data/conversations/session_{session_id}.json",
+            auto_save=True
+        )
+        
+        # Update profile
+        updated_state = state_manager.update_user_profile(constraints)
+        
+        # Get updated profile
+        profile = updated_state["user_profile"]
+        
+        return json.dumps({
+            "status": "success",
+            "message": "User profile updated successfully",
+            "updated_profile": {
+                "allergies": profile.get("allergies", []),
+                "diet_type": profile.get("diet_type"),
+                "preferred_cuisines": profile.get("preferred_cuisines", []),
+                "cooking_time_preference": profile.get("cooking_time_preference"),
+                "skill_level": profile.get("skill_level", "beginner")
+            }
+        })
+        
+    except Exception as e:
+        logger.error(f"Profile update failed: {e}")
+        return json.dumps({
+            "status": "error",
+            "message": f"Profile update failed: {str(e)}"
+        })
+
+@tool("get_cooking_advice", args_schema=CookingAdviceInput)
+def get_cooking_advice_tool(question: str, user_profile: Optional[Dict[str, Any]] = None) -> str:
+    """
+    Provide cooking advice, tips, and techniques based on user questions.
+    
+    This tool offers general cooking guidance, ingredient substitutions,
+    and skill-appropriate advice based on user profile.
+    """
+    try:
+        # Create advice based on question and profile
+        advice_response = {
+            "status": "success",
+            "question": question,
+            "advice": []
+        }
+        
+        question_lower = question.lower()
+        
+        # General cooking advice based on keywords
+        if any(word in question_lower for word in ["substitute", "replacement", "instead"]):
+            advice_response["advice"].append({
+                "type": "substitution",
+                "tip": "Common substitutions depend on what you're replacing. I can help with specific ingredient swaps."
+            })
+        
+        if any(word in question_lower for word in ["temperature", "heat", "cook time"]):
+            advice_response["advice"].append({
+                "type": "technique",
+                "tip": "Cooking temperatures and times vary by method. Medium heat works for most sautéing."
+            })
+        
+        if any(word in question_lower for word in ["spice", "season", "flavor"]):
+            advice_response["advice"].append({
+                "type": "seasoning",
+                "tip": "Season gradually and taste as you go. Salt enhances other flavors."
+            })
+        
+        # Profile-specific advice
+        if user_profile:
+            skill_level = user_profile.get("skill_level", "beginner")
+            if skill_level == "beginner":
+                advice_response["advice"].append({
+                    "type": "skill_level",
+                    "tip": "Start with simple techniques and gradually build complexity."
+                })
+            
+            if user_profile.get("cooking_time_preference") == "quick":
+                advice_response["advice"].append({
+                    "type": "time_saving",
+                    "tip": "Prep ingredients beforehand and use high-heat cooking methods."
+                })
+        
+        # Default advice if no specific matches
+        if not advice_response["advice"]:
+            advice_response["advice"].append({
+                "type": "general",
+                "tip": "I'd be happy to help with your cooking question! Could you be more specific about what you'd like to know?"
+            })
+        
+        return json.dumps(advice_response)
+        
+    except Exception as e:
+        logger.error(f"Cooking advice failed: {e}")
+        return json.dumps({
+            "status": "error",
+            "message": f"Cooking advice failed: {str(e)}"
+        })
+
+@tool("get_conversation_context")
+def get_conversation_context_tool(session_id: str, max_messages: int = 5) -> str:
+    """
+    Get recent conversation context for the session.
+    
+    This tool retrieves conversation history to maintain context
+    across interactions in the MCP server.
+    """
+    try:
+        state_manager = ConversationStateManager(
+            session_id=session_id,
+            persistence_path=f"data/conversations/session_{session_id}.json",
+            auto_save=False
+        )
+        
+        context = state_manager.get_conversation_context(max_messages=max_messages)
+        
+        return json.dumps({
+            "status": "success",
+            "session_id": session_id,
+            "context": context,
+            "message_count": len(state_manager.current_state["messages"])
+        })
+        
+    except Exception as e:
+        logger.error(f"Context retrieval failed: {e}")
+        return json.dumps({
+            "status": "error",
+            "message": f"Context retrieval failed: {str(e)}"
+        })
+
+@tool("detect_language", args_schema=LanguageDetectionInput)
+def detect_language_tool(user_message: str, manual_language: Optional[str] = None, session_id: str = None) -> str:
+    """
+    Detect user's language and update their profile preferences.
+    
+    This tool analyzes user messages to identify their preferred language
+    and updates their profile for consistent multilingual support.
+    """
+    try:
+        # Language code mappings
+        LANGUAGE_MAP = {
+            'en': {'name': 'English', 'cultural_region': 'International'},
+            'es': {'name': 'Spanish', 'cultural_region': 'Hispanic'},
+            'fr': {'name': 'French', 'cultural_region': 'French'},
+            'de': {'name': 'German', 'cultural_region': 'Germanic'},
+            'it': {'name': 'Italian', 'cultural_region': 'Mediterranean'},
+            'pt': {'name': 'Portuguese', 'cultural_region': 'Lusophone'},
+            'zh': {'name': 'Chinese', 'cultural_region': 'East Asian'},
+            'ja': {'name': 'Japanese', 'cultural_region': 'East Asian'},
+            'ko': {'name': 'Korean', 'cultural_region': 'East Asian'},
+            'ar': {'name': 'Arabic', 'cultural_region': 'Middle Eastern'},
+            'hi': {'name': 'Hindi', 'cultural_region': 'South Asian'},
+            'ru': {'name': 'Russian', 'cultural_region': 'Slavic'}
+        }
+        
+        detected_language = "en"  # Default fallback
+        confidence = 0.0
+        detection_method = "default"
+        
+        # Use manual language if provided
+        if manual_language and manual_language in LANGUAGE_MAP:
+            detected_language = manual_language
+            confidence = 1.0
+            detection_method = "manual"
+        else:
+            # Auto-detect language using langdetect
+            try:
+                from langdetect import detect, detect_langs
+                
+                # Detect language with confidence
+                detected_language = detect(user_message)
+                
+                # Get confidence scores
+                lang_probs = detect_langs(user_message)
+                for lang_prob in lang_probs:
+                    if lang_prob.lang == detected_language:
+                        confidence = lang_prob.prob
+                        break
+                
+                detection_method = "auto_detect"
+                
+                # Fallback to English if not in our supported languages
+                if detected_language not in LANGUAGE_MAP:
+                    detected_language = "en"
+                    confidence = 0.5
+                    detection_method = "fallback"
+                    
+            except Exception as detection_error:
+                logger.warning(f"Language detection failed: {detection_error}")
+                # Fallback: try to detect based on common words
+                spanish_indicators = ['soy', 'quiero', 'necesito', 'como', 'que', 'con', 'para', 'por', 'una', 'uno']
+                french_indicators = ['je', 'suis', 'avec', 'pour', 'dans', 'sur', 'une', 'des', 'vous', 'nous']
+                
+                message_lower = user_message.lower()
+                if any(word in message_lower for word in spanish_indicators):
+                    detected_language = "es"
+                    confidence = 0.7
+                elif any(word in message_lower for word in french_indicators):
+                    detected_language = "fr"
+                    confidence = 0.7
+                else:
+                    detected_language = "en"
+                    confidence = 0.8
+                
+                detection_method = "keyword_fallback"
+        
+        # Get language information
+        language_info = LANGUAGE_MAP.get(detected_language, LANGUAGE_MAP['en'])
+        
+        # Update user profile if session_id provided
+        profile_updated = False
+        if session_id:
+            try:
+                state_manager = ConversationStateManager(
+                    session_id=session_id,
+                    persistence_path=f"data/conversations/session_{session_id}.json",
+                    auto_save=True
+                )
+                
+                # Update language preferences in profile
+                language_updates = {
+                    "language": detected_language,
+                    "language_confidence": confidence,
+                    "auto_detected_language": detection_method != "manual"
+                }
+                
+                # Add cultural preference if confidence is high enough
+                if confidence > 0.7 and language_info['cultural_region'] != 'International':
+                    current_cultural = state_manager.current_state["user_profile"].get("cultural_preferences", [])
+                    if language_info['cultural_region'] not in current_cultural:
+                        current_cultural.append(language_info['cultural_region'])
+                        language_updates["cultural_preferences"] = current_cultural
+                
+                state_manager.update_user_profile(language_updates)
+                profile_updated = True
+                
+            except Exception as update_error:
+                logger.error(f"Failed to update language profile: {update_error}")
+        
+        return json.dumps({
+            "status": "success",
+            "detected_language": detected_language,
+            "language_name": language_info['name'],
+            "cultural_region": language_info['cultural_region'],
+            "confidence": round(confidence, 3),
+            "detection_method": detection_method,
+            "profile_updated": profile_updated,
+            "message": f"Language detected as {language_info['name']} with {confidence:.1%} confidence"
+        })
+        
+    except Exception as e:
+        logger.error(f"Language detection failed: {e}")
+        return json.dumps({
+            "status": "error",
+            "message": f"Language detection failed: {str(e)}",
+            "detected_language": "en",
+            "fallback_used": True
+        })
+
+# List of all available tools for easy import
+MCP_TOOLS = [
+    search_recipes_tool,
+    extract_constraints_tool,
+    update_user_profile_tool,
+    get_cooking_advice_tool,
+    get_conversation_context_tool,
+    detect_language_tool
+]
+
+# Tool descriptions for the LLM
+TOOL_DESCRIPTIONS = {
+    "search_recipes": "Search for recipes based on ingredients, cuisine, or cooking style",
+    "extract_constraints": "Identify dietary restrictions and food preferences from user messages", 
+    "update_user_profile": "Save user's dietary preferences and constraints for future use",
+    "get_cooking_advice": "Provide cooking tips, techniques, and general culinary guidance",
+    "get_conversation_context": "Retrieve recent conversation history for context",
+    "detect_language": "Detect user's language and update language preferences for multilingual support"
+}
