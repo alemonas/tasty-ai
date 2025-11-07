@@ -136,8 +136,66 @@ def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None
         logger.error(f"Recipe search failed: {e}")
         return json.dumps({
             "status": "error",
-            "message": f"Recipe search failed: {str(e)}",
-            "recipes": []
+            "message": f"Image generation failed: {str(e)}",
+            "fallback_used": True
+        })
+
+class ExtractAndUpdateInput(BaseModel):
+    """Input schema for extracting constraints and updating profile"""
+    user_message: str = Field(description="User message to analyze for dietary constraints and preferences")
+    session_id: str = Field(description="Session ID for the conversation")
+
+@tool("extract_and_update_profile", args_schema=ExtractAndUpdateInput)
+def extract_and_update_profile_tool(user_message: str, session_id: str) -> str:
+    """
+    Extract dietary constraints from user message and automatically update their profile.
+    
+    This is a combined tool that both identifies constraints and saves them to the user's profile
+    in one step, making the workflow more efficient.
+    """
+    try:
+        # Extract constraints
+        detector = get_constraint_detector()
+        constraints = detector.extract_constraints(user_message)
+        
+        if not constraints:
+            return json.dumps({
+                "status": "no_constraints",
+                "message": "No dietary constraints or preferences detected in your message",
+                "constraints": {},
+                "profile_updated": False
+            })
+        
+        # Update profile with extracted constraints
+        state_manager = ConversationStateManager(
+            session_id=session_id,
+            persistence_path=f"data/conversations/session_{session_id}.json",
+            auto_save=True
+        )
+        
+        updated_state = state_manager.update_user_profile(constraints)
+        profile = updated_state["user_profile"]
+        
+        return json.dumps({
+            "status": "success",
+            "message": f"Detected and saved {len(constraints)} dietary preferences",
+            "constraints": constraints,
+            "profile_updated": True,
+            "updated_profile": {
+                "allergies": profile.get("allergies", []),
+                "diet_type": profile.get("diet_type"),
+                "preferred_cuisines": profile.get("preferred_cuisines", []),
+                "cooking_time_preference": profile.get("cooking_time_preference"),
+                "skill_level": profile.get("skill_level", "beginner")
+            }
+        })
+        
+    except Exception as e:
+        logger.error(f"Extract and update profile failed: {e}")
+        return json.dumps({
+            "status": "error",
+            "message": f"Failed to process your dietary preferences: {str(e)}",
+            "profile_updated": False
         })
 
 @tool("extract_constraints", args_schema=ConstraintExtractionInput)
@@ -482,7 +540,7 @@ def generate_recipe_image_tool(recipe_title: str, recipe_description: Optional[s
         if cuisine_type:
             prompt += f", {cuisine_type} style"
         
-        prompt += ", professional food photography, well-lit, restaurant quality presentation, garnished, on a clean white plate, overhead view, isolated on plain white background, no other objects, no table, no utensils, MasterChef style plating, clean minimalist presentation"
+        prompt += ", professional food photography, well-lit, restaurant quality presentation, garnished, on a clean white plate, overhead view, isolated on plain white background, no other objects, no table, no utensils, Michelin Restaurant and MasterChef style plating, clean minimalist presentation"
         
         # Generate image using DALL-E 3
         response = client.images.generate(
@@ -519,6 +577,7 @@ MCP_TOOLS = [
     search_recipes_tool,
     extract_constraints_tool,
     update_user_profile_tool,
+    extract_and_update_profile_tool,
     get_cooking_advice_tool,
     get_conversation_context_tool,
     detect_language_tool,
@@ -530,6 +589,7 @@ TOOL_DESCRIPTIONS = {
     "search_recipes": "Search for recipes based on ingredients, cuisine, or cooking style",
     "extract_constraints": "Identify dietary restrictions and food preferences from user messages", 
     "update_user_profile": "Save user's dietary preferences and constraints for future use",
+    "extract_and_update_profile": "Extract dietary constraints from user message and automatically save them to profile",
     "get_cooking_advice": "Provide cooking tips, techniques, and general culinary guidance",
     "get_conversation_context": "Retrieve recent conversation history for context",
     "detect_language": "Detect user's language and update language preferences for multilingual support",
