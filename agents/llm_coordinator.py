@@ -68,8 +68,9 @@ PERSONALITY:
 CAPABILITIES:
 You have access to several specialized tools:
 - search_recipes: Find recipes matching user criteria
-- extract_constraints: Identify dietary restrictions from user messages
-- update_user_profile: Save user preferences for future recommendations
+- extract_and_update_profile: PREFERRED - Extract dietary restrictions from user messages AND automatically save them to profile
+- extract_constraints: Identify dietary restrictions (use only if you need extraction without saving)
+- update_user_profile: Save user preferences (use only if you already have extracted constraints)
 - get_cooking_advice: Provide cooking tips and techniques
 - get_conversation_context: Access conversation history for context
 - detect_language: Automatically detect user's language and update preferences for multilingual support
@@ -77,9 +78,8 @@ You have access to several specialized tools:
 CONVERSATION FLOW:
 1. First, understand what the user wants (recipe search, cooking advice, etc.)
 2. Use detect_language if you notice the user is communicating in a different language
-3. Use extract_constraints if the user mentions dietary needs
-4. Update their profile with new preferences using update_user_profile
-5. Search for recipes using search_recipes when appropriate
+3. Use extract_and_update_profile when the user mentions dietary needs, allergies, or preferences (this saves them automatically)
+4. Search for recipes using search_recipes when appropriate
 5. Provide cooking guidance with get_cooking_advice for technique questions
 6. Always be helpful and offer follow-up suggestions
 
@@ -121,7 +121,7 @@ RESPONSE STYLE:
             if profile_info:
                 base_prompt += f"\n\nUSER PROFILE:\n" + "\n".join(profile_info)
         
-        base_prompt += "\n\nRemember: Always use the appropriate tools to provide the best assistance. When users ask for recipes, use search_recipes. When they mention dietary restrictions, use extract_constraints and update_user_profile. Use detect_language when you notice users communicating in different languages to provide culturally appropriate responses."
+        base_prompt += "\n\nRemember: Always use the appropriate tools to provide the best assistance. When users ask for recipes, use search_recipes. When they mention dietary restrictions or allergies, use extract_and_update_profile to both detect and save them automatically. Use detect_language when you notice users communicating in different languages to provide culturally appropriate responses."
         
         return base_prompt
     
@@ -291,7 +291,7 @@ RESPONSE STYLE:
                 tool_args = tool_call["args"]
                 
                 # Add session_id to tool args if needed
-                if tool_name in ["update_user_profile", "get_conversation_context", "detect_language"]:
+                if tool_name in ["update_user_profile", "get_conversation_context", "detect_language", "extract_and_update_profile"]:
                     tool_args["session_id"] = self.session_id
                 
                 # Find and execute the tool
