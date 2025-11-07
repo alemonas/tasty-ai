@@ -5,6 +5,7 @@ Loads processed recipe data and creates vector embeddings
 import sys
 import os
 from pathlib import Path
+from typing import Optional
 import pandas as pd
 import logging
 
@@ -14,23 +15,28 @@ sys.path.append(str(project_root))
 
 from database.vector_db import TastyAIVectorDB
 from scripts.process_dataset import RecipeDatasetProcessor
+from core.config import settings
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def setup_database_from_csv(csv_path: str, 
-                           db_path: str = "./chroma_db",
+                           db_path: Optional[str] = None,
                            force_rebuild: bool = False):
     """
     Set up ChromaDB from processed CSV file
     
     Args:
         csv_path: Path to processed CSV file
-        db_path: Path for ChromaDB storage
+        db_path: Path for ChromaDB storage (defaults to settings.CHROMA_DB_PATH)
         force_rebuild: Whether to rebuild database if it exists
     """
     logger.info("Setting up TastyAI ChromaDB...")
+    
+    # Use default db path from settings if not provided
+    if db_path is None:
+        db_path = settings.CHROMA_DB_PATH
     
     # Initialize vector database
     db = TastyAIVectorDB(db_path=db_path)
@@ -71,21 +77,25 @@ def setup_database_from_csv(csv_path: str,
     return db
 
 def run_full_pipeline(raw_csv_path: str,
-                     sample_size: int = 50000,
+                     sample_size: Optional[int] = None,
                      force_rebuild: bool = False):
     """
     Run complete pipeline: process dataset + setup ChromaDB
     
     Args:
         raw_csv_path: Path to raw recipe CSV file
-        sample_size: Number of recipes to sample
+        sample_size: Number of recipes to sample (defaults to settings.SAMPLE_SIZE)
         force_rebuild: Whether to rebuild everything from scratch
     """
     logger.info("🚀 Starting TastyAI full setup pipeline...")
     
-    # Paths
-    processed_csv_path = "data/processed/recipes_sample.csv"
-    db_path = "./chroma_db"
+    # Use default sample size from settings if not provided
+    if sample_size is None:
+        sample_size = settings.SAMPLE_SIZE
+    
+    # Paths from settings
+    processed_csv_path = settings.PROCESSED_DATA_PATH
+    db_path = settings.CHROMA_DB_PATH
     
     # Step 1: Process dataset (if needed)
     if not os.path.exists(processed_csv_path) or force_rebuild:
@@ -151,9 +161,9 @@ def test_search(db: TastyAIVectorDB):
 def main():
     """Main function to run the setup"""
     
-    # Configuration
-    RAW_CSV_PATH = "data/raw/recipes.csv"  # Update this path!
-    SAMPLE_SIZE = 10000  # Start with smaller sample for testing
+    # Configuration from settings
+    RAW_CSV_PATH = settings.RAW_DATA_PATH
+    SAMPLE_SIZE = settings.SAMPLE_SIZE
     FORCE_REBUILD = True  # Rebuild the database
     
     print("🍳 TastyAI Database Setup")

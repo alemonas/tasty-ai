@@ -6,10 +6,17 @@ import pandas as pd
 import numpy as np
 import random
 import logging
+import sys
 from pathlib import Path
 from typing import Optional, Dict, Any
 from tqdm import tqdm
 import os
+
+# Add project root to path
+project_root = Path(__file__).parent.parent
+sys.path.append(str(project_root))
+
+from core.config import settings
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -308,10 +315,10 @@ class RecipeDatasetProcessor:
 def main():
     """Main function to run dataset processing"""
     
-    # Configuration
-    RAW_DATA_PATH = "data/raw/recipes.csv"  # Update this to your CSV file path
-    PROCESSED_DATA_PATH = "data/processed/recipes_sample.csv"
-    SAMPLE_SIZE = 1000000  # 1 million recipes for comprehensive dataset
+    # Configuration from settings
+    RAW_DATA_PATH = settings.RAW_DATA_PATH
+    PROCESSED_DATA_PATH = settings.PROCESSED_DATA_PATH
+    SAMPLE_SIZE = settings.SAMPLE_SIZE
     
     # Initialize processor
     processor = RecipeDatasetProcessor(

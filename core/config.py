@@ -21,12 +21,9 @@ class Settings(BaseSettings):
     
     # API Keys (from environment variables)
     OPENAI_API_KEY: Optional[str] = None
-    ANTHROPIC_API_KEY: Optional[str] = None
-    GOOGLE_API_KEY: Optional[str] = None
     
     # LLM Settings
-    DEFAULT_LLM_PROVIDER: str = "openai"  # openai, anthropic, google
-    DEFAULT_MODEL: str = "gpt-4o-mini"  # Changed to gpt-4 for better function calling
+    DEFAULT_MODEL: str = "gpt-4o-mini"
     MAX_TOKENS: int = 1000
     TEMPERATURE: float = 0.7
     

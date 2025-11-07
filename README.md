@@ -39,8 +39,8 @@ TastyAI is an intelligent conversational assistant that helps users discover per
 - **Embeddings**: Sentence Transformers (all-MiniLM-L6-v2)
 - **Multi-Agent Framework**: LangGraph + LangChain
 - **API Framework**: FastAPI
-- **LLM Integration**: OpenAI GPT, Anthropic Claude, Google Gemini
-- **Image Generation**: DALL-E 3, Stable Diffusion
+- **LLM Integration**: OpenAI GPT-4
+- **Image Generation**: DALL-E 3
 - **Language Detection**: langdetect, deep-translator
 
 ## 📊 Dataset
@@ -69,9 +69,11 @@ pip install -r requirements.txt
 
 ### 2. Configure Environment
 
+Create a `.env` file in the project root with your OpenAI API key:
+
 ```bash
-cp .env.example .env
-# Edit .env with your API keys
+cp .env.template .env
+# Edit .env with your OpenAI API key
 ```
 
 ### 3. Prepare Dataset
@@ -109,7 +111,7 @@ tasty-ai/
 ├── utils/                      # Helper functions
 ├── chroma_db/                  # Vector database files (auto-created)
 ├── requirements.txt            # Python dependencies
-├── .env.example               # Environment configuration template
+├── .env.template              # Environment configuration template
 └── README.md                  # This file
 ```
 
@@ -122,8 +124,6 @@ Create a `.env` file with:
 ```env
 # API Keys
 OPENAI_API_KEY=your_openai_key
-ANTHROPIC_API_KEY=your_anthropic_key
-GOOGLE_API_KEY=your_google_key
 
 # Database Settings
 CHROMA_DB_PATH=./chroma_db
@@ -131,8 +131,7 @@ COLLECTION_NAME=tasty_recipes
 SAMPLE_SIZE=50000
 
 # LLM Settings
-DEFAULT_LLM_PROVIDER=openai
-DEFAULT_MODEL=gpt-3.5-turbo
+DEFAULT_MODEL=gpt-4o-mini
 TEMPERATURE=0.7
 ```
 
