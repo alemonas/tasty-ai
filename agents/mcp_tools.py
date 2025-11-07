@@ -17,7 +17,48 @@ from database.vector_db import TastyAIVectorDB
 from core.config import settings
 import logging
 
+# Translation support
+try:
+    from deep_translator import GoogleTranslator
+    from langdetect import detect
+    TRANSLATION_AVAILABLE = True
+except ImportError:
+    TRANSLATION_AVAILABLE = False
+
 logger = logging.getLogger(__name__)
+
+def translate_to_english(text: str) -> str:
+    """
+    Translate text to English for vector database search.
+    
+    Args:
+        text: Input text in any language
+        
+    Returns:
+        Text translated to English, or original text if translation fails
+    """
+    if not TRANSLATION_AVAILABLE:
+        logger.warning("Translation libraries not available, using original text")
+        return text
+    
+    try:
+        # Detect language
+        detected_lang = detect(text)
+        
+        # If already English, return as-is
+        if detected_lang == 'en':
+            return text
+        
+        # Translate to English
+        translator = GoogleTranslator(source=detected_lang, target='en')
+        translated = translator.translate(text)
+        
+        logger.info(f"Translated query from {detected_lang} to English: '{text}' -> '{translated}'")
+        return translated
+        
+    except Exception as e:
+        logger.warning(f"Translation failed for '{text}': {e}")
+        return text
 
 # Tool input schemas
 class RecipeSearchInput(BaseModel):
@@ -81,13 +122,18 @@ def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None
     Search for the best recipe based on user query and dietary constraints.
     
     This tool searches the recipe database and returns the single best matching recipe
-    with ingredients, instructions, and similarity score.
+    with ingredients, instructions, and similarity score. Automatically translates
+    non-English queries to English for better search accuracy.
     """
     try:
         vector_db = get_vector_db()
         
+        # Translate query to English for better vector search results
+        original_query = query
+        translated_query = translate_to_english(query)
+        
         # Enhance query with constraints if provided
-        enhanced_query = query
+        enhanced_query = translated_query
         if constraints:
             # Add constraint information to search query
             constraint_terms = []
@@ -101,7 +147,7 @@ def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None
                 constraint_terms.extend(allergen_exclusions)
             
             if constraint_terms:
-                enhanced_query = f"{query} {' '.join(constraint_terms)}"
+                enhanced_query = f"{translated_query} {' '.join(constraint_terms)}"
         
         # Search recipes - get top 5 for better selection, return only the best one
         results = vector_db.search_recipes(enhanced_query, n_results=5)
@@ -110,6 +156,9 @@ def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None
             return json.dumps({
                 "status": "no_results",
                 "message": "No recipes found matching your criteria",
+                "original_query": original_query,
+                "search_query": enhanced_query,
+                "translated": original_query != translated_query,
                 "recipe": None
             })
         
@@ -128,7 +177,9 @@ def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None
         
         return json.dumps({
             "status": "success",
-            "query": enhanced_query,
+            "original_query": original_query,
+            "search_query": enhanced_query,
+            "translated": original_query != translated_query,
             "recipe": formatted_recipe
         })
         
