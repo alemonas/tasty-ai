@@ -14,6 +14,7 @@ TastyAI is an intelligent conversational assistant that helps users discover per
 - 🎨 **AI-Generated Images**: Visual representations of recommended dishes
 - 💬 **Conversational Flow**: Natural follow-up questions and recipe comparisons
 - 🥗 **Smart Filtering**: Dietary preferences, cooking time, cuisine type, etc.
+- 📝 **Session Management**: Persistent user profiles and conversation history
 
 ## 🏗️ Architecture
 
@@ -96,6 +97,65 @@ This will:
 python database/vector_db.py
 ```
 
+### 5. Run the Application
+
+Start a conversation with TastyAI using the command-line interface:
+
+```bash
+# Run with default session
+python main.py
+
+# Run with a specific session ID
+python main.py -s your-session-id
+```
+
+## 📝 Session Management
+
+TastyAI features persistent session management that enhances user experience through:
+
+### Session Features
+
+- **Persistent User Profiles**: Dietary preferences, allergies, and favorite cuisines are saved
+- **Conversation History**: Full conversation context is maintained across sessions
+- **Smart Constraint Detection**: Automatically extracts and saves dietary restrictions from natural conversation
+- **Multi-Session Support**: Different users can have separate sessions with isolated preferences
+
+### Session Commands
+
+```bash
+# Start with default session
+python main.py
+
+# Start with custom session ID
+python main.py -s username-001
+
+# Example session IDs
+python main.py -s alice-cooking
+python main.py -s family-dinner
+python main.py -s meal-prep-week
+```
+
+### Session Data Storage
+
+- **Location**: `data/conversations/session_{session_id}.json`
+- **Contains**: User preferences, conversation history, dietary constraints
+- **Auto-save**: Preferences are automatically saved during conversations
+- **Persistence**: Sessions resume exactly where you left off
+
+### Example Session Flow
+
+```bash
+# First conversation
+python main.py -s alice-01
+User: "Hi, I'm vegetarian and allergic to nuts"
+# System automatically saves: allergies=['nuts'], diet_type='vegetarian'
+
+# Later conversation (same session)
+python main.py -s alice-01  
+User: "Find me a pasta recipe"
+# System remembers: searches for vegetarian, nut-free pasta recipes
+```
+
 ## 📁 Project Structure
 
 ```
@@ -106,7 +166,8 @@ tasty-ai/
 ├── database/                   # ChromaDB integration
 ├── data/                       # Dataset storage
 │   ├── raw/                   # Original CSV file
-│   └── processed/             # Cleaned, sampled data
+│   ├── processed/             # Cleaned, sampled data
+│   └── conversations/         # Session data and conversation history
 ├── scripts/                    # Setup and utility scripts
 ├── utils/                      # Helper functions
 ├── chroma_db/                  # Vector database files (auto-created)
@@ -143,7 +204,44 @@ TEMPERATURE=0.7
 
 ## 💡 Usage Examples
 
-### Example Conversation Flow
+### Basic Commands
+
+```bash
+# Start TastyAI with interactive chat
+python main.py
+
+# Use specific session for personalized experience
+python main.py -s john-family-meals
+
+# Get help
+python main.py --help
+```
+
+### Session-Based Conversation Flow
+
+```
+$ python main.py -s maria-01
+
+🤖 TastyAI: Hello! Welcome to our cooking chat! What are you in the mood for today?
+
+👤 User: Hi, I love Mexican food, I'd like to get a salad recipe but I'm allergic to peanuts
+
+🤖 TastyAI: Perfect! I've noted that you love Mexican cuisine and are allergic to peanuts. 
+Here's a delicious Mexican Avocado and Black Bean Salad recipe...
+
+👤 User: quit
+
+# Later session - preferences remembered
+$ python main.py -s maria-01
+
+🤖 TastyAI: Welcome back! I remember you enjoy Mexican cuisine and avoid peanuts.
+
+👤 User: Something spicy for dinner tonight?
+
+🤖 TastyAI: Great! Here are some spicy Mexican dinner options that are peanut-free...
+```
+
+### Multi-Language Support
 
 ```
 User (Spanish): "Hola, busco una cena italiana que sea baja en carbohidratos."
