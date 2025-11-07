@@ -3,14 +3,18 @@ MCP Tools for TastyAI
 Convert existing components into LangChain tools for the MCP server pattern
 """
 import json
+import os
 from typing import Dict, List, Any, Optional
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
+import openai
+from openai import OpenAI
 
 # Import our existing components
 from .constraint_detector import ConstraintDetector
 from .state_manager import ConversationStateManager
 from database.vector_db import TastyAIVectorDB
+from core.config import settings
 import logging
 
 logger = logging.getLogger(__name__)
@@ -20,7 +24,7 @@ class RecipeSearchInput(BaseModel):
     """Input schema for recipe search tool"""
     query: str = Field(description="Search query for recipes (e.g., 'chicken pasta', 'vegan dessert')")
     constraints: Optional[Dict[str, Any]] = Field(default=None, description="Dietary constraints and preferences")
-    max_results: int = Field(default=5, description="Maximum number of recipes to return")
+    max_results: int = Field(default=1, description="Maximum number of recipes to return (fixed at 1 for best recommendation)")
 
 class ConstraintExtractionInput(BaseModel):
     """Input schema for constraint extraction tool"""
@@ -41,6 +45,13 @@ class LanguageDetectionInput(BaseModel):
     user_message: str = Field(description="User message to analyze for language detection")
     manual_language: Optional[str] = Field(default=None, description="Manually specified language code (e.g., 'es', 'fr')")
     session_id: Optional[str] = Field(default=None, description="Session ID for updating language preference")
+
+class ImageGenerationInput(BaseModel):
+    """Input schema for recipe image generation"""
+    recipe_title: str = Field(description="Title of the recipe to generate an image for")
+    recipe_description: Optional[str] = Field(default=None, description="Brief description of the recipe/dish")
+    cuisine_type: Optional[str] = Field(default=None, description="Type of cuisine (e.g., 'Italian', 'Asian', 'Mexican')")
+    user_confirmed: bool = Field(default=False, description="Whether the user has confirmed they want to generate an image")
 
 # Global instances (initialized when needed)
 _constraint_detector = None
@@ -65,12 +76,12 @@ def get_vector_db() -> TastyAIVectorDB:
     return _vector_db
 
 @tool("search_recipes", args_schema=RecipeSearchInput)
-def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None, max_results: int = 5) -> str:
+def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None, max_results: int = 1) -> str:
     """
-    Search for recipes based on user query and dietary constraints.
+    Search for the best recipe based on user query and dietary constraints.
     
-    This tool searches the recipe database and returns matching recipes
-    with ingredients, instructions, and similarity scores.
+    This tool searches the recipe database and returns the single best matching recipe
+    with ingredients, instructions, and similarity score.
     """
     try:
         vector_db = get_vector_db()
@@ -92,35 +103,33 @@ def search_recipes_tool(query: str, constraints: Optional[Dict[str, Any]] = None
             if constraint_terms:
                 enhanced_query = f"{query} {' '.join(constraint_terms)}"
         
-        # Search recipes
-        results = vector_db.search_recipes(enhanced_query, n_results=max_results)
+        # Search recipes - get top 5 for better selection, return only the best one
+        results = vector_db.search_recipes(enhanced_query, n_results=5)
         
-        if not results or 'recipes' not in results:
+        if not results or 'recipes' not in results or len(results['recipes']) == 0:
             return json.dumps({
                 "status": "no_results",
                 "message": "No recipes found matching your criteria",
-                "recipes": []
+                "recipe": None
             })
         
-        # Format results for LLM
-        formatted_recipes = []
-        for recipe in results['recipes'][:max_results]:
-            metadata = recipe.get('metadata', {})
-            formatted_recipe = {
-                "title": metadata.get('title', 'Unknown Recipe'),
-                "similarity_score": recipe.get('similarity_score', 0),
-                "ingredients": metadata.get('ingredients', []),
-                "directions": metadata.get('directions', []),
-                "cuisine": metadata.get('cuisine', 'Unknown'),
-                "source": metadata.get('source', 'Unknown')
-            }
-            formatted_recipes.append(formatted_recipe)
+        # Get the best recipe (highest similarity score)
+        best_recipe = results['recipes'][0]
+        metadata = best_recipe.get('metadata', {})
+        
+        formatted_recipe = {
+            "title": metadata.get('title', 'Unknown Recipe'),
+            "similarity_score": best_recipe.get('similarity_score', 0),
+            "ingredients": metadata.get('ingredients', []),
+            "directions": metadata.get('directions', []),
+            "cuisine": metadata.get('cuisine', 'Unknown'),
+            "source": metadata.get('source', 'Unknown')
+        }
         
         return json.dumps({
             "status": "success",
             "query": enhanced_query,
-            "total_results": len(formatted_recipes),
-            "recipes": formatted_recipes
+            "recipe": formatted_recipe
         })
         
     except Exception as e:
@@ -432,6 +441,79 @@ def detect_language_tool(user_message: str, manual_language: Optional[str] = Non
             "fallback_used": True
         })
 
+@tool("generate_recipe_image", args_schema=ImageGenerationInput)
+def generate_recipe_image_tool(recipe_title: str, recipe_description: Optional[str] = None, 
+                              cuisine_type: Optional[str] = None, user_confirmed: bool = False) -> str:
+    """
+    Generate an appetizing image of a recipe using DALL-E.
+    
+    This tool creates a high-quality image representation of a recipe dish.
+    Always asks for user confirmation before generating to manage costs.
+    """
+    try:
+        # Check if user has confirmed image generation
+        if not user_confirmed:
+            return json.dumps({
+                "status": "confirmation_required",
+                "message": "Image generation requires OpenAI API credits. Would you like me to generate an image for this recipe?",
+                "recipe_title": recipe_title,
+                "estimated_cost": "~$0.04 per image",
+                "action_required": "Please confirm if you want to proceed with image generation"
+            })
+        
+        # Check for OpenAI API key
+        api_key = settings.OPENAI_API_KEY
+        if not api_key:
+            return json.dumps({
+                "status": "error",
+                "message": "OpenAI API key not found. Please set OPENAI_API_KEY in .env file.",
+                "recipe_title": recipe_title
+            })
+        
+        # Initialize OpenAI client
+        client = OpenAI(api_key=api_key)
+        
+        # Construct prompt for DALL-E
+        prompt = f"A beautifully plated, appetizing photo of {recipe_title}"
+        
+        if recipe_description:
+            prompt += f", {recipe_description}"
+        
+        if cuisine_type:
+            prompt += f", {cuisine_type} style"
+        
+        prompt += ", professional food photography, well-lit, restaurant quality presentation, garnished, on a clean white plate, overhead view, isolated on plain white background, no other objects, no table, no utensils, MasterChef style plating, clean minimalist presentation"
+        
+        # Generate image using DALL-E 3
+        response = client.images.generate(
+            model="dall-e-3",
+            prompt=prompt,
+            size="1024x1024",
+            quality="standard",
+            n=1
+        )
+        
+        # Extract image URL
+        image_url = response.data[0].url
+        
+        return json.dumps({
+            "status": "success",
+            "message": f"Successfully generated image for {recipe_title}",
+            "recipe_title": recipe_title,
+            "image_url": image_url,
+            "prompt_used": prompt,
+            "model": "dall-e-3",
+            "size": "1024x1024"
+        })
+        
+    except Exception as e:
+        logger.error(f"Image generation failed: {e}")
+        return json.dumps({
+            "status": "error",
+            "message": f"Failed to generate image: {str(e)}",
+            "recipe_title": recipe_title
+        })
+
 # List of all available tools for easy import
 MCP_TOOLS = [
     search_recipes_tool,
@@ -439,7 +521,8 @@ MCP_TOOLS = [
     update_user_profile_tool,
     get_cooking_advice_tool,
     get_conversation_context_tool,
-    detect_language_tool
+    detect_language_tool,
+    generate_recipe_image_tool
 ]
 
 # Tool descriptions for the LLM
@@ -449,5 +532,6 @@ TOOL_DESCRIPTIONS = {
     "update_user_profile": "Save user's dietary preferences and constraints for future use",
     "get_cooking_advice": "Provide cooking tips, techniques, and general culinary guidance",
     "get_conversation_context": "Retrieve recent conversation history for context",
-    "detect_language": "Detect user's language and update language preferences for multilingual support"
+    "detect_language": "Detect user's language and update language preferences for multilingual support",
+    "generate_recipe_image": "Generate appetizing images of recipes using DALL-E (requires user confirmation)"
 }
