@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Optional
 import logging
 
-from agents.conversation_state import create_empty_conversation_state
-from agents.state_manager import ConversationStateManager
+from src.conversation_state import create_empty_conversation_state
+from src.state_manager import ConversationStateManager
 
 logger = logging.getLogger(__name__)
 
@@ -86,7 +86,7 @@ class TastyAIResetManager:
             )
             
             # Reset only the user profile
-            from agents.conversation_state import create_empty_user_profile
+            from src.conversation_state import create_empty_user_profile
             state_manager.current_state["user_profile"] = create_empty_user_profile()
             state_manager.current_state["constraint_updates"] = 0
             
@@ -132,7 +132,7 @@ class TastyAIResetManager:
             new_manager.current_state["total_messages"] = source_manager.current_state["total_messages"]
             
             # Reset user profile
-            from agents.conversation_state import create_empty_user_profile
+            from src.conversation_state import create_empty_user_profile
             new_manager.current_state["user_profile"] = create_empty_user_profile()
             new_manager.current_state["constraint_updates"] = 0
             

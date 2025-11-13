@@ -11,8 +11,8 @@ from pathlib import Path
 project_root = Path(__file__).parent
 sys.path.append(str(project_root))
 
-from agents.mcp_server import create_mcp_server
-from agents.state_manager import ConversationStateManager
+from src.mcp_server import create_mcp_server
+from src.state_manager import ConversationStateManager
 
 def test_language_detection():
     """Test language detection with multiple languages"""
