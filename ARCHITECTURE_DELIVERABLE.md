@@ -60,7 +60,7 @@ TastyAI implements a **Model Context Protocol (MCP) Server pattern** with **sing
 
 ### 1.3 Component Responsibilities
 
-#### **1. MCP Server Workflow** (`agents/mcp_server.py`)
+#### **1. MCP Server Workflow** (`src/mcp_server.py`)
 - **Pattern**: LangGraph StateGraph with 3-node linear pipeline
 - **Nodes**: `llm_coordinator` → `tool_executor` → `response_formatter`  
 - **Responsibilities**:
@@ -69,7 +69,7 @@ TastyAI implements a **Model Context Protocol (MCP) Server pattern** with **sing
   - Handles error recovery and fallback mechanisms
   - Maintains session persistence and context
 
-#### **2. LLM Coordinator** (`agents/llm_coordinator.py`)
+#### **2. LLM Coordinator** (`src/llm_coordinator.py`)
 - **Role**: Single centralized decision-making intelligence
 - **Responsibilities**:
   - Interprets user intent and determines required actions
@@ -78,7 +78,7 @@ TastyAI implements a **Model Context Protocol (MCP) Server pattern** with **sing
   - Manages conversation personality, tone, and multilingual responses
   - **Key Point**: This is the only "agent" - everything else is a tool/utility
 
-#### **3. Specialized Tools** (8 tools in `agents/mcp_tools.py`)
+#### **3. Specialized Tools** (8 tools in `src/mcp_tools.py`)
 - **Pattern**: LangChain tool decorators with Pydantic schemas
 - **Tools Available**:
   - `search_recipes_tool`: Semantic recipe discovery with translation
@@ -90,8 +90,8 @@ TastyAI implements a **Model Context Protocol (MCP) Server pattern** with **sing
   - Plus legacy tools for backwards compatibility
 
 #### **4. Supporting Utilities** (Not agents, just utilities)
-- **Constraint Detector** (`agents/constraint_detector.py`): NLP utility for dietary restriction extraction
-- **State Manager** (`agents/state_manager.py`): JSON-based conversation persistence utility
+- **Constraint Detector** (`src/constraint_detector.py`): NLP utility for dietary restriction extraction
+- **State Manager** (`src/state_manager.py`): JSON-based conversation persistence utility
 - **Vector Database** (`database/vector_db.py`): ChromaDB wrapper for recipe storage and search
 
 ---

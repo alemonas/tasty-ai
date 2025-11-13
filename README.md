@@ -8,7 +8,7 @@ TastyAI is an intelligent conversational assistant that helps users discover per
 
 ### Key Features
 
-- 🤖 **Multi-Agent Architecture**: Specialized agents for different tasks
+- 🤖 **MCP Server Architecture**: Single LLM coordinator with specialized tools
 - 🔍 **Semantic Recipe Search**: ChromaDB vector database with 50K+ recipes
 - 🌍 **Multi-Language Support**: Automatic language detection and response
 - 🎨 **AI-Generated Images**: Visual representations of recommended dishes
@@ -18,29 +18,29 @@ TastyAI is an intelligent conversational assistant that helps users discover per
 
 ## 🏗️ Architecture
 
-### Multi-Agent System Design
+### MCP Server Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Orchestrator Agent                       │
-│              (Main conversation handler)                    │
+│                   MCP Server (LangGraph)                    │
+│              Single LLM Coordinator Pattern                 │
 └─────────────────┬───────────────────────────────────────────┘
                   │
-                  ├─── Language Detection Agent
-                  ├─── Preference Parser Agent (Extract constraints)
-                  ├─── Recipe Search Agent (Vector/semantic search)
-                  ├─── Conversation Manager Agent (Handle follow-ups)
-                  ├─── Content Generator Agent (Format responses)
-                  └─── Image Generation Agent (Create dish images)
+                  ├─── Language Detection Tool
+                  ├─── Preference Parser Tool (Extract constraints)
+                  ├─── Recipe Search Tool (Vector/semantic search)
+                  ├─── Conversation Manager Tool (Handle follow-ups)
+                  ├─── Content Generator Tool (Format responses)
+                  └─── Image Generation Tool (Create dish images)
 ```
 
 ### Technology Stack
 
 - **Vector Database**: ChromaDB (local storage)
 - **Embeddings**: Sentence Transformers (all-MiniLM-L6-v2)
-- **Multi-Agent Framework**: LangGraph + LangChain
+- **MCP Framework**: LangGraph + LangChain (Model Context Protocol)
 - **API Framework**: FastAPI
-- **LLM Integration**: OpenAI GPT-4
+- **LLM Integration**: OpenAI GPT-4o-mini
 - **Image Generation**: DALL-E 3
 - **Language Detection**: langdetect, deep-translator
 
@@ -160,7 +160,7 @@ User: "Find me a pasta recipe"
 
 ```
 tasty-ai/
-├── agents/                     # Multi-agent system components
+├── src/                        # Source code - MCP server components
 ├── api/                        # FastAPI application
 ├── core/                       # Configuration and constants
 ├── database/                   # ChromaDB integration
