@@ -12,7 +12,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 # Load environment variables
 load_dotenv()
 
-from agents.mcp_tools import generate_recipe_image_tool
+from src.mcp_tools import generate_recipe_image_tool
 
 def test_image_generation():
     """Test the image generation tool with user confirmation workflow"""

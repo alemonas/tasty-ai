@@ -13,7 +13,7 @@ from typing import Optional, Dict, Any
 project_root = Path(__file__).parent
 sys.path.append(str(project_root))
 
-from agents.mcp_server import create_mcp_server, TastyAIMCPServer
+from src.mcp_server import create_mcp_server, TastyAIMCPServer
 from database.vector_db import TastyAIVectorDB
 from core.config import settings
 

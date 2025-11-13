@@ -1,6 +1,6 @@
 """
-Test Chat Interface for TastyAI State Management
-Interactive testing of conversation state and constraint detection
+Test Chat Interface for TastyAI with LLM Coordinator
+Interactive testing of LLM coordinator with forced recipe search
 """
 import sys
 import os
@@ -12,9 +12,8 @@ from datetime import datetime
 project_root = Path(__file__).parent.parent
 sys.path.append(str(project_root))
 
-from agents.state_manager import ConversationStateManager
-from agents.constraint_detector import ConstraintDetector
-from agents.conversation_state import MessageRole, DEFAULT_RESPONSES
+from src.llm_coordinator import create_llm_coordinator
+from src.conversation_state import ConversationState
 
 class TastyAITestChat:
     """Simple test interface for TastyAI conversation state management"""
